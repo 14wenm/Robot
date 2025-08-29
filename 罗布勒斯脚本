@@ -1,0 +1,73 @@
+if not game:IsLoaded() then
+    repeat
+        game.Loaded:Wait()
+        task.wait()
+    until game:IsLoaded()
+end
+loadstring(game:HttpGet("https://raw.githubusercontent.com/DevSloPo/Notifica/refs/heads/main/Main.lua"))()
+Httadmin.send("感谢Httadmin公开的Notification", "制作者Httadmin:小玄奘(XK)", 9e9, "rbxassetid://78892482588180")
+wait(2)
+pcall(function()
+    workspace.StreamingEnabled = false
+    if workspace:FindFirstChild("SimulationRadius") then
+        workspace.SimulationRadius = 999999
+    end
+end)
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Player = Players.LocalPlayer
+local Char = Player.Character or Player.CharacterAdded:Wait()
+local Hrp = Char:WaitForChild("HumanoidRootPart")
+local Humanoid = Char:WaitForChild("Humanoid")
+game:GetService("RunService"):Set3dRenderingEnabled(false)
+local BondData = {}
+local SeenKeys = {}
+local function RecordBonds()
+    for _, item in ipairs(workspace.RuntimeItems:GetChildren()) do
+        if item.Name:match("Bond") then
+            local part = item.PrimaryPart or item:FindFirstChildWhichIsA("BasePart")
+            if part then
+                local key = ("%0.1f_%0.1f_%0.1f"):format(part.Position.X, part.Position.Y, part.Position.Z)
+                if not SeenKeys[key] then
+                    SeenKeys[key] = true
+                    table.insert(BondData, { item = item, pos = part.Position })
+                end
+            end
+        end
+    end
+end
+Httadmin.send("Rise of Legend Hub", "开始检测债券", 5, "rbxassetid://78892482588180")
+local ScanTarget = CFrame.new(-424.448975, 26.055481, -49040.6562)
+for i = 1, 50 do
+    Hrp.CFrame = Hrp.CFrame:Lerp(ScanTarget, i/50)
+    task.wait(0.3)
+    RecordBonds()
+    task.wait(0.1)
+end
+Hrp.CFrame = ScanTarget
+task.wait(0.3)
+RecordBonds()
+Httadmin.send("债券数量" .. #BondData, "请等待稍后收集", 3, "rbxassetid://78892482588180")
+local chair = workspace.RuntimeItems:WaitForChild("MaximGun")
+chair.PrimaryPart.CanCollide = false
+local seat = chair and chair:FindFirstChild("VehicleSeat")
+if seat then seat:Sit(Humanoid) end
+local canSit = Humanoid.SeatPart == seat
+for index, bond in ipairs(BondData) do
+    local pos = bond.pos + Vector3.new(0, 2, 0)
+    if canSit then
+        seat:PivotTo(CFrame.new(pos))
+        task.wait(0.1)
+        if Humanoid.SeatPart ~= seat then seat:Sit(Humanoid) end
+    else
+        Hrp.CFrame = CFrame.new(pos)
+    end
+    pcall(function()
+        ReplicatedStorage.Shared.Network.RemotePromise.Remotes.C_ActivateObject:FireServer(bond.item)
+    end)
+    task.wait(0.5)
+end
+Httadmin.send("Rise of Legend HUB", "收集结束正在开启下一局", 4, "rbxassetid://78892482588180")
+Humanoid:TakeDamage(999999)
+ReplicatedStorage.Remotes.EndDecision:FireServer(false)
+syn.queue_on_teleport('loadstring(game:HttpGet("https://raw.githubusercontent.com/bailib/Roblox/refs/heads/main/AutoBond2.txt"))()')
